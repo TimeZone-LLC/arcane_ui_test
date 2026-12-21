@@ -7,3 +7,15 @@ Implement `Driver` with your host test library. Pass it to `dashboardScenario` t
 Use `frameStatistics` to summarize batched host timings between two frame numbers. Pass the frame number observed immediately before the exercise as `afterFrame` and the last observed one as `throughFrame`. Durations and timestamps use microseconds.
 
 This preview targets Dart 3.13. Use matching preview versions across the shared app and hosts. The Windows x64 preview was cross-compiled and exercised under Wine. Native Windows and physical phone verification remain open.
+
+## Development
+
+Run the package checks from this directory.
+
+```sh
+dart pub get
+dart analyze
+dart test
+```
+
+[Package on pub.dev](https://pub.dev/packages/arcane_ui_test) · [Arcane UI repositories](https://github.com/TimeZone-LLC/arcane_ui#development)
