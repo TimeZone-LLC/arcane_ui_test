@@ -2,6 +2,8 @@
 
 Shared behavior scenarios, lifecycle probes and in-memory platform services for Arcane UI adapter tests.
 
+[Guide](https://timezone-llc.github.io/arcane_ui_test/) · [API reference](https://pub.dev/documentation/arcane_ui_test/latest/) · [pub.dev](https://pub.dev/packages/arcane_ui_test)
+
 Implement `Driver` with your host test library. Pass it to `dashboardScenario` to exercise the starter project. Use `memoryServices()` for isolated preferences and `probeTree` to verify state identity during reordering.
 
 Use `frameStatistics` to summarize batched host timings between two frame numbers. Pass the frame number observed immediately before the exercise as `afterFrame` and the last observed one as `throughFrame`. Durations and timestamps use microseconds.
@@ -18,4 +20,4 @@ dart analyze
 dart test
 ```
 
-[Package on pub.dev](https://pub.dev/packages/arcane_ui_test) · [Arcane UI repositories](https://github.com/TimeZone-LLC/arcane_ui#development)
+[Arcane UI repositories](https://github.com/TimeZone-LLC/arcane_ui#development)
