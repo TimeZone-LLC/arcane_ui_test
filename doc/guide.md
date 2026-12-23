@@ -6,7 +6,7 @@ Start with a plain Dart test for service behavior. Add these entries to the pack
 
 ```yaml
 dev_dependencies:
-  arcane_ui_test: 0.1.0-beta.1
+  arcane_ui_test: 0.5.0
   test: ^1.29.0
 ```
 
