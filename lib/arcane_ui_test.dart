@@ -3,6 +3,8 @@ import 'package:arcane_ui/arcane_ui.dart';
 export 'package:arcane_ui/arcane_ui.dart';
 export 'package:arcane_ui_test/src/catalogue.dart';
 export 'package:arcane_ui_test/src/frame_statistics.dart';
+export 'package:arcane_ui_test/src/styled_cases.dart';
+export 'package:arcane_ui_test/src/styled_measures.dart';
 
 /// Keep answers and disclosure state while the reader changes editions.
 class GuideProbe extends StatefulWidget {
