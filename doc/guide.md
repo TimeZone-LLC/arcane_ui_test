@@ -60,6 +60,30 @@ test('missing and cancelled pickers have different outcomes', () async {
 
 In a view test, mount the editor with an existing cover. Trigger the picker with the cancellation handler in place. Assert that the original cover is still visible and that no save action fired. Use another handler to exercise permission denial and check the explanation shown to the user.
 
+## Use a screen without a host
+
+`PageDriver` mounts a widget tree in memory and works with it like a person: it taps, types, drags and presses keys. The test runs with plain `dart test`. This one deletes a book in the editor from the [main guide](../arcane_ui/#build-an-editor-or-a-console) and takes it back.
+
+```dart
+test('should bring a deleted book back', () async {
+  final PageDriver page = PageDriver(const ShelfEditor());
+  addTearDown(page.dispose);
+  page.button('Atlas').secondaryTap();
+  page.menuItem('Delete').tap();
+  page.dialog('Delete Atlas?').button('Delete').tap();
+  await page.until(() => !page.button('Atlas').exists);
+  page.button('Undo').tap();
+  page.button('Atlas').mustExist();
+  page.mustBeSound();
+});
+```
+
+Find controls by role and name with `button`, `link`, `heading`, `field`, `tab`, `menuItem`, `dialog` or `role`. A string is the whole name and a `RegExp` any part of it. A control behind an open dialog is not found, the same as for a reader. `mustBeSound()` fails when a control has no name or an `id` stands on the page twice.
+
+`PageDriver(child, width: 390, hovers: false)` gives the page the width of a phone and a finger. Time stands still until you call `pump`, so a dialog on its way out is there until then.
+
+The driver has no layout. It does not know colors, wrapping or what covers what, so keep browser tests for those.
+
 ## Track state through a reorder
 
 In a Flutter host, add `arcane_ui_test` alongside `flutter_test` under development dependencies. The host also needs `arcane_ui_flutter` as a regular dependency. Save this example as `test/reorder_test.dart` and run `flutter test test/reorder_test.dart`.
