@@ -306,7 +306,13 @@ final class PageFind extends PageSearch {
 
   /// Whether a reader sees it, for an element found by its id.
   bool get isShown => _one.shows;
-  bool get isChecked => _one.tag.semantics.checked ?? false;
+  bool get isChecked {
+    final BoxSemantics semantics = _one.tag.semantics;
+    return !semantics.mixed && (semantics.checked ?? false);
+  }
+
+  /// Whether only some of what a checkbox stands for is chosen.
+  bool get isMixed => _one.tag.semantics.mixed;
   bool get isSelected => _one.tag.semantics.selected ?? false;
   bool get isPressed => _one.tag.semantics.pressed ?? false;
   bool get isExpanded {

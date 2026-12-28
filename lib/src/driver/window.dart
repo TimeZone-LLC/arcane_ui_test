@@ -345,8 +345,10 @@ final class MemoryWindow implements PageWindow {
   bool get showsFocus => _host.focus.shows;
 
   @override
-  void focus(String id, {bool scrolls = true}) {
-    if (_find(id) case final PageNode node?) _host.focus.giveTo(node);
+  void focus(String id, {bool scrolls = true, bool selects = true}) {
+    if (_find(id) case final PageNode node?) {
+      _host.focus.giveTo(node, selects: selects);
+    }
   }
 
   @override

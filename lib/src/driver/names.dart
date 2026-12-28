@@ -58,6 +58,7 @@ final class PageNames {
       'th' => 'columnheader',
       'details' || 'fieldset' => 'group',
       'dialog' => 'dialog',
+      'search' => 'search',
       'figure' => 'figure',
       'hr' => 'separator',
       'img' => tag.alt?.isEmpty ?? true ? null : 'img',
@@ -143,7 +144,9 @@ final class PageNames {
           .firstOrNull;
       return caption == null ? '' : _content(caption, asked);
     }
-    if (!const {'button', 'input', 'textarea'}.contains(tag.tag)) return '';
+    if (!const {'button', 'input', 'textarea', 'select'}.contains(tag.tag)) {
+      return '';
+    }
     return [for (final PageNode label in labelsOf(node)) _content(label, asked)]
         .join(' ');
   }
@@ -229,9 +232,11 @@ final class PageNames {
     'a',
     'strong',
     'em',
+    'b',
     'code',
     'kbd',
     'del',
+    's',
     'sup',
     'sub',
     'time',
@@ -240,18 +245,22 @@ final class PageNames {
 
   bool _isInline(PageNode node) => switch (host.look.displayOf(node)) {
     null => _inlineTags.contains(node.tag.tag),
+    BoxDisplay.contents => node.children.every(
+      (child) => child.isText || _isInline(child),
+    ),
     final BoxDisplay display => display == BoxDisplay.inline,
   };
 
   /// Everything to read in an element, in one line.
   String wordsOf(PageNode node) {
     _freshen();
-    return _words[node] ??= _tidy(_seenIn(node));
+    return _tidy(_seenIn(node));
   }
 
-  String _seenIn(PageNode node) => node.isText
+  /// Keeps the spaces at the ends, which part the words from those beside them.
+  String _seenIn(PageNode node) => _words[node] ??= node.isText
       ? node.tag.text!
-      : _join(node, (child) => child.shows ? wordsOf(child) : null);
+      : _join(node, (child) => child.shows ? _seenIn(child) : null);
 
   static String _tidy(String text) =>
       text.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -346,7 +355,9 @@ final class PageNames {
       if (node.disabled || s.disabled) 'disabled',
       if (s.selected case final bool selected?)
         selected ? 'selected' : 'not selected',
-      if (s.checked case final bool checked?)
+      if (s.mixed)
+        'mixed'
+      else if (s.checked case final bool checked?)
         checked ? 'checked' : 'not checked',
       if (s.pressed case final bool pressed?)
         pressed ? 'pressed' : 'not pressed',
@@ -354,8 +365,7 @@ final class PageNames {
         expanded ? 'expanded' : 'collapsed',
       if (tag.tag == 'details') node.unfolded ? 'open' : 'closed',
       if (s.current != null) 'current',
-      if (s.sort case final BoxSort sort? when sort != BoxSort.none)
-        sort.name,
+      if (s.sort case final BoxSort sort? when sort != BoxSort.none) sort.name,
       if (s.invalid) 'invalid',
       if (s.busy) 'busy',
     ];

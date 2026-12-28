@@ -123,11 +123,11 @@ final class PageFocus {
   }
 
   /// Gives the focus to any box, as a script can.
-  void giveTo(PageNode node) {
+  void giveTo(PageNode node, {bool selects = true}) {
     host.look.refresh();
     if (!node.shows || node.inert || node.disabled) return;
     give(node);
-    _selectAll(node);
+    if (selects) _selectAll(node);
   }
 
   /// Sends a key on its way: from the focus outward, to those who follow the
@@ -154,6 +154,11 @@ final class PageFocus {
     ];
     final KeyPress press = pressOf(key, target);
     if (followers.any((follower) => follower(press))) return;
+    final PageTag? dialog = host.modals.lastOrNull?.node?.tag;
+    if (dialog?.onDismiss case final VoidCallback onDismiss?
+        when key.name == 'Escape') {
+      return onDismiss();
+    }
     if (key.name == 'Tab' && key.plain) {
       host.settle();
       tab(back: key.shift);
@@ -198,9 +203,15 @@ final class PageFocus {
   /// Puts words over the selection of a field, as typing and pasting do.
   void insert(PageNode node, String words) {
     if (node.tag.readOnly) return;
-    final String text = node.text.replaceRange(node.from, node.to, words);
-    final int caret = node.from + words.length;
-    _change(node, text, caret, types: words.length == 1);
+    String taken = words;
+    if (node.tag.maxLength case final int most) {
+      final int room = most - node.text.length + node.to - node.from;
+      taken = words.substring(0, math.min(words.length, math.max(0, room)));
+      if (taken.isEmpty && words.isNotEmpty) return;
+    }
+    final String text = node.text.replaceRange(node.from, node.to, taken);
+    final int caret = node.from + taken.length;
+    _change(node, text, caret, types: taken.length == 1);
   }
 
   void _change(PageNode node, String text, int caret, {bool types = false}) {

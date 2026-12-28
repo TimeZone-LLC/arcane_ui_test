@@ -11,6 +11,7 @@ import 'package:arcane_ui_test/src/driver/menus.dart';
 import 'package:arcane_ui_test/src/driver/parts.dart';
 import 'package:arcane_ui_test/src/driver/pickers.dart';
 import 'package:arcane_ui_test/src/driver/popups.dart';
+import 'package:arcane_ui_test/src/driver/styled_parts.dart';
 import 'package:arcane_ui_test/src/driver/tag.dart';
 
 /// What a host makes of a widget that takes its look from the theme: the
@@ -372,6 +373,8 @@ Widget? _drawLayout(Widget w, PageHost host) => switch (w) {
   ),
   ScreenFrame(:final FillScreen screen) => _drawScreen(screen),
   StyledImage() => ImagePart(w, host),
+  StyledSelect() => ChoicePart(w, host),
+  StyledBox() => DialogPart(w, host),
   _ => null,
 };
 
@@ -469,6 +472,14 @@ class _ImagePartState extends State<ImagePart> {
   });
 
   @override
-  Widget build(BuildContext context) =>
-      PageTag('img', alt: widget.image.alt, styles: widget.image.styles);
+  Widget build(BuildContext context) {
+    final StyledImage image = widget.image;
+    return PageTag(
+      'img',
+      id: image.id,
+      alt: image.alt,
+      styles: [...image.styles, ?image.moving],
+      groups: image.groups,
+    );
+  }
 }

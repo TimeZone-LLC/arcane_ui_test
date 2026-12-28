@@ -97,6 +97,9 @@ class PageTag extends Widget with DriverPart {
   /// Asks about [text] at each build, so that the one of the app comes back
   /// once the reader has left, see [TypedText].
   final bool keepsTyping;
+
+  /// The most letters that the reader can bring into a field.
+  final int? maxLength;
   final int? tabIndex;
 
   /// See [StyledBox.tabPasses].
@@ -135,6 +138,9 @@ class PageTag extends Widget with DriverPart {
   final ValueChanged<PointerSpot>? onMenu;
   final VoidCallback? onDoubleTap, onHold;
   final VoidCallback? onTapOutside;
+
+  /// Runs for an Escape that nobody has used, while this is the dialog on top.
+  final VoidCallback? onDismiss;
   final ValueChanged<bool>? onHover;
   final VoidCallback? onPress, onTouch;
 
@@ -170,6 +176,7 @@ class PageTag extends Widget with DriverPart {
     this.name,
     this.rewrites = false,
     this.keepsTyping = false,
+    this.maxLength,
     this.tabIndex,
     this.tabPasses = false,
     this.disabled = false,
@@ -192,6 +199,7 @@ class PageTag extends Widget with DriverPart {
     this.onDoubleTap,
     this.onHold,
     this.onTapOutside,
+    this.onDismiss,
     this.onHover,
     this.onPress,
     this.onTouch,
@@ -225,6 +233,7 @@ class PageTag extends Widget with DriverPart {
       name = null,
       rewrites = false,
       keepsTyping = false,
+      maxLength = null,
       tabIndex = null,
       tabPasses = false,
       disabled = false,
@@ -247,6 +256,7 @@ class PageTag extends Widget with DriverPart {
       onDoubleTap = null,
       onHold = null,
       onTapOutside = null,
+      onDismiss = null,
       onHover = null,
       onPress = null,
       onTouch = null,
@@ -275,6 +285,12 @@ class PageTag extends Widget with DriverPart {
 
   /// Whether the tag brings a stop for the Tab key.
   bool get isControl =>
-      const {'button', 'input', 'textarea', 'summary'}.contains(tag) ||
+      const {
+        'button',
+        'input',
+        'textarea',
+        'select',
+        'summary',
+      }.contains(tag) ||
       href != null;
 }

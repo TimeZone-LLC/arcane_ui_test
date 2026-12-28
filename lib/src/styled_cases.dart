@@ -77,6 +77,7 @@ const BoxStyle _row = BoxStyle(display: .flex);
 const BoxStyle _column = BoxStyle(display: .flex, direction: .column);
 const BoxStyle _grid = BoxStyle(display: .grid);
 const BoxStyle _gap = BoxStyle(rowGap: .px(12), columnGap: .px(12));
+const BoxStyle _smallAbove = BoxStyle(fontSize: .em(.7), lineSeat: .raised);
 
 final List<StyledCase> styledCases = [
   StyledCase(
@@ -1132,6 +1133,41 @@ final List<StyledCase> styledCases = [
     ]),
   ),
   StyledCase(
+    'raised and lowered words',
+    _scene(400, const BoxStyle(), [
+      _box('words', const BoxStyle(fontSize: .px(18)), [
+        const TextRun('Room for 40 m'),
+        _text('square', '2', _smallAbove, BoxTag.sup),
+        const TextRun(' of H'),
+        _text(
+          'two',
+          '2',
+          const BoxStyle(fontSize: .em(.7), lineSeat: .lowered),
+          BoxTag.sub,
+        ),
+        const TextRun('O and 10'),
+        _box('power', _smallAbove, [
+          const TextRun('n'),
+          _text('higher', 'k', _smallAbove, BoxTag.sup),
+        ], BoxTag.sup),
+        const TextRun(' of it, all of them on more than one line.'),
+      ]),
+      _box('table', const BoxStyle(), [
+        _box(null, const BoxStyle(), [
+          _box('large', const BoxStyle(fontSize: .px(32)), const [
+            TextRun('Load'),
+          ], BoxTag.td),
+          _box('above', const BoxStyle(lineSeat: .raised), const [
+            TextRun('now'),
+          ], BoxTag.td),
+          _box('below', const BoxStyle(lineSeat: .lowered), const [
+            TextRun('then'),
+          ], BoxTag.td),
+        ], BoxTag.tr),
+      ], BoxTag.table),
+    ]),
+  ),
+  StyledCase(
     'text alignment',
     _scene(400, const BoxStyle(), [
       for (final TextAlign align in const [
@@ -1525,4 +1561,290 @@ final List<StyledCase> styledCases = [
       ]),
     ]),
   ),
+  StyledCase(
+    'shares of a container',
+    _box('scene', const BoxStyle(width: .percent(50)), [
+      _box(
+        'panel',
+        const BoxStyle(
+          container: 'panel',
+          padding: .symmetric(horizontal: .px(20)),
+        ),
+        [
+          _box('half', const BoxStyle(width: .cqw(50), height: .cqw(10)), [
+            _text('letters', 'Nine', const BoxStyle(fontSize: .cqw(8))),
+          ]),
+          _box(
+            'inner',
+            const BoxStyle(
+              container: 'inner',
+              containsHeight: true,
+              width: .px(200),
+              height: .px(80),
+              border: .all(BoxLine(5, _line)),
+            ),
+            [_box('low', const BoxStyle(width: .cqw(100), height: .cqh(50)))],
+          ),
+          _box(
+            'grown',
+            const BoxStyle(
+              width: .sum([.cqw(100), .px(-30)]),
+              minHeight: .cqw(5),
+            ),
+          ),
+        ],
+      ),
+      _box('outside', const BoxStyle(width: .cqw(25), height: .cqh(10))),
+    ]),
+    widths: _screens,
+  ),
+  StyledCase(
+    'height of a container without a height',
+    _scene(400, const BoxStyle(), [
+      _box('empty', const BoxStyle(container: '', containsHeight: true), [
+        _sized('over', 60, 30),
+      ]),
+      _sized('after', 50, 20),
+    ]),
+  ),
+  StyledCase(
+    'boxes that hand on their children',
+    _scene(400, const BoxStyle(), [
+      _box('row', _row.under(_gap), [
+        _sized('a', 60, 20),
+        _box(
+          null,
+          const BoxStyle(
+            display: .contents,
+            padding: .all(.px(30)),
+            fontSize: .px(24),
+          ),
+          [
+            _sized('b', 60, 40),
+            _box(null, const BoxStyle(display: .contents), [
+              _text('c', 'Two', const BoxStyle(grow: 1)),
+            ]),
+          ],
+        ),
+        _sized('d', 60, 20),
+      ]),
+      _box(
+        'grid',
+        _grid.under(const BoxStyle(columns: [.share(1), .share(2)])),
+        [
+          _box(null, const BoxStyle(display: .contents), [
+            _sized('one', 20, 10),
+            _sized('two', 20, 10),
+          ]),
+          _sized('three', 20, 10),
+        ],
+      ),
+      _box('words', const BoxStyle(), [
+        const TextRun('Before '),
+        _box(null, const BoxStyle(display: .contents, color: _line), [
+          _text('mark', 'inside', const BoxStyle(), BoxTag.span),
+          const TextRun(' between'),
+        ], BoxTag.span),
+        const TextRun(' after'),
+      ]),
+    ]),
+  ),
+  StyledCase(
+    'line heights in pixels',
+    _scene(300, const BoxStyle(lineHeight: .px(20)), [
+      _text('text', 'One line'),
+      _text('large', 'One line', const BoxStyle(fontSize: .px(30))),
+      _text('factor', 'One line', const BoxStyle(leading: 2)),
+      _box('nested', const BoxStyle(leading: 2), [
+        _text('back', 'One line', const BoxStyle(lineHeight: .px(18))),
+      ]),
+    ]),
+  ),
+  StyledCase(
+    'columns that stay empty',
+    _box('scene', const BoxStyle(), [
+      _box(
+        'kept',
+        _grid
+            .under(_gap)
+            .under(
+              const BoxStyle(columns: [.fitting(.px(150), keepsEmpty: true)]),
+            ),
+        [_text('a', 'One'), _text('b', 'Two')],
+      ),
+      _box(
+        'joined',
+        _grid.under(_gap).under(const BoxStyle(columns: [.fitting(.px(150))])),
+        [_text('c', 'One'), _text('d', 'Two')],
+      ),
+    ]),
+    widths: _screens,
+  ),
+  StyledCase(
+    'pieces before and after',
+    _scene(400, const BoxStyle(), [
+      _text(
+        'line',
+        'Words',
+        const BoxStyle(
+          display: .inlineBlock,
+          before: BoxPiece(BoxStyle(), text: '> '),
+          after: BoxPiece(
+            BoxStyle(margin: .only(left: .px(10))),
+            text: '!',
+          ),
+        ),
+      ),
+      _box(
+        'row',
+        const BoxStyle(
+          display: .flex,
+          before: BoxPiece(BoxStyle(width: .px(30), height: .px(30))),
+          after: BoxPiece(BoxStyle(grow: 1)),
+        ),
+        [_sized('a', 50, 20)],
+      ),
+      _box(
+        'block',
+        const BoxStyle(
+          before: BoxPiece(BoxStyle(display: .block, height: .px(12))),
+          after: BoxPiece(
+            BoxStyle(position: .absolute, width: .px(500), height: .px(500)),
+          ),
+        ),
+        [_sized('b', 50, 20)],
+      ),
+    ]),
+  ),
+  StyledCase(
+    'fields with several lines',
+    _scene(500, const BoxStyle(), const [
+      StyledField(
+        id: 'three',
+        lines: 3,
+        styles: [BoxStyle(width: .full)],
+      ),
+      StyledField(id: 'bare', lines: 2, styles: [BoxStyle(scrollbars: false)]),
+      StyledField(
+        id: 'framed',
+        lines: 4,
+        styles: [
+          BoxStyle(
+            width: .px(200),
+            padding: .symmetric(vertical: .px(9), horizontal: .px(12)),
+            border: .all(BoxLine(1, _line)),
+            fontSize: .px(14),
+            leading: 1.6,
+          ),
+        ],
+      ),
+      StyledField(
+        id: 'tall',
+        lines: 2,
+        styles: [BoxStyle(height: .px(100), width: .px(120))],
+      ),
+      StyledBox(
+        id: 'after',
+        styles: [BoxStyle(height: .px(10))],
+      ),
+    ]),
+  ),
+  StyledCase(
+    'choices',
+    _scene(420, const BoxStyle(), [
+      _choice('chosen', 'a'),
+      _choice('open', null),
+      _choice('block', 'a', const BoxStyle(display: .block)),
+      _choice('wide', 'b', const BoxStyle(width: .px(300), height: .px(40))),
+      _choice('padded', 'a', const BoxStyle(padding: .all(.px(10)))),
+      _choice('narrow', 'b', const BoxStyle(width: .px(60))),
+      _box('column', _column, [_choice('stretched', 'a')]),
+      _box(
+        'cover',
+        const BoxStyle(position: .relative, width: .px(200), height: .px(30)),
+        [
+          _choice(
+            'over',
+            'a',
+            const BoxStyle(
+              position: .absolute,
+              top: .zero,
+              right: .zero,
+              bottom: .zero,
+              left: .zero,
+            ),
+          ),
+        ],
+      ),
+    ]),
+  ),
+  StyledCase(
+    'drawings with sides of their own',
+    _scene(400, const BoxStyle(), [
+      _box('wide', const BoxStyle(width: .fitContent), const [
+        StyledDrawing(
+          ['M0 0h40v10z'],
+          grid: 40,
+          gridHeight: 10,
+          width: 120,
+          height: 30,
+          styles: [BoxStyle(display: .block)],
+        ),
+      ]),
+      _box('scaled', const BoxStyle(width: .px(90)), const [
+        StyledDrawing(
+          ['M0 0h40v10z'],
+          grid: 40,
+          gridHeight: 10,
+          width: 120,
+          height: 30,
+          styles: [BoxStyle(display: .block, width: .full, height: .auto)],
+        ),
+      ]),
+    ]),
+  ),
+  StyledCase(
+    'dialog over the page',
+    _scene(300, const BoxStyle(), [
+      _box(
+        null,
+        const BoxStyle(
+          shift: Shift(x: .px(20)),
+          width: .px(200),
+        ),
+        [
+          StyledBox(
+            tag: BoxTag.dialog,
+            id: 'over',
+            styles: const [BoxStyle(display: .grid, justifyItems: .center)],
+            children: [
+              _box(
+                'panel',
+                const BoxStyle(width: .px(240), padding: .all(.px(16))),
+                const [TextRun('Sure?')],
+              ),
+            ],
+          ),
+          _sized('beside', 40, 20),
+        ],
+      ),
+    ]),
+    widths: _screens,
+  ),
 ];
+
+StyledSelect _choice(
+  String id,
+  String? value, [
+  BoxStyle style = const BoxStyle(),
+]) => StyledSelect(
+  id: id,
+  items: const [
+    SelectItem('a', text: 'One'),
+    SelectItem('b', text: 'A much longer choice'),
+    SelectItem('Third'),
+  ],
+  value: value,
+  placeholder: 'Pick',
+  styles: [style],
+);

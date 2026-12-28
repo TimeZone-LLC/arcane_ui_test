@@ -180,11 +180,14 @@ final class PageLook {
       BoxState.focusWithin => node.contains(host.focus.node),
       BoxState.pressed => node.pressed,
       BoxState.disabled => node.tag.disabled || s.disabled,
-      BoxState.open =>
-        node.tag.tag == 'details' ? node.unfolded : s.expanded ?? false,
+      BoxState.open => switch (node.tag.tag) {
+        'details' => node.unfolded,
+        'dialog' => true,
+        _ => s.expanded ?? false,
+      },
       BoxState.current => s.current != null,
       BoxState.selected => s.selected ?? false,
-      BoxState.checked => s.checked ?? false,
+      BoxState.checked => !s.mixed && (s.checked ?? false),
       BoxState.invalid => s.invalid,
     };
   }
@@ -194,9 +197,9 @@ final class PageLook {
   double _roomIn(String container, PageNode node) {
     for (final PageNode box in node.ancestors) {
       final bool found = box.tag.styles.any(
-        (style) =>
-            style.container != null &&
-            (container.isEmpty || style.container == container),
+        (style) => container.isEmpty
+            ? style.container != null || style.containsHeight != null
+            : style.container == container,
       );
       if (found) return host.window.roomAt(box).width;
     }

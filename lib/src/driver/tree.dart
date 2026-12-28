@@ -166,6 +166,7 @@ final class PageTree {
     StatefulWidget() => StateElement(widget),
     StatelessWidget() => ComposedElement(widget),
     InheritedWidget() => ScopeElement(widget),
+    StyledBox(tag: BoxTag.dialog) => ComposedElement(widget),
     PageTag() || StyledBox() || TextRun() => TagElement(widget),
     StyledField() || StyledDrawing() => TagElement(widget),
     StyledPage() => StyledPageElement(widget),
@@ -191,7 +192,12 @@ abstract class PageElement {
   PageElement(this.widget);
 
   static bool fits(Widget old, Widget next) =>
-      old.runtimeType == next.runtimeType && old.key == next.key;
+      old.runtimeType == next.runtimeType &&
+      old.key == next.key &&
+      _isDialog(old) == _isDialog(next);
+
+  static bool _isDialog(Widget widget) =>
+      widget is StyledBox && widget.tag == BoxTag.dialog;
 
   late final BuildContext context = BuildContext(
     _depend,

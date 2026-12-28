@@ -321,7 +321,7 @@ final class PagePointer {
         return true;
       }
       host.focus.give(control, shows: control.tag.isField);
-      if (!control.tag.isField) click(control);
+      if (!control.tag.isField && control.tag.tag != 'select') click(control);
       return true;
     }
     if (tag.tag == 'summary') {
