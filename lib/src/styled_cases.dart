@@ -1724,7 +1724,13 @@ final List<StyledCase> styledCases = [
         lines: 3,
         styles: [BoxStyle(width: .full)],
       ),
-      StyledField(id: 'bare', lines: 2, styles: [BoxStyle(scrollbars: false)]),
+      // Without a width a browser takes the one of 20 letters, which each
+      // system rounds in its own way.
+      StyledField(
+        id: 'bare',
+        lines: 2,
+        styles: [BoxStyle(width: .px(180), scrollbars: false)],
+      ),
       StyledField(
         id: 'framed',
         lines: 4,
