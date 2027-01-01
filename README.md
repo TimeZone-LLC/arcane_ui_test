@@ -10,7 +10,7 @@ Use `PageDriver` to test a screen on the Dart VM the way a person uses it. It fi
 
 Use `frameStatistics` to summarize batched host timings between two frame numbers. Pass the frame number observed immediately before the exercise as `afterFrame` and the last observed one as `throughFrame`. Durations and timestamps use microseconds.
 
-Version 0.8.0 targets Dart 3.13. Use the same version of every Arcane UI package across the shared app and hosts. The 0.1.0 preview ran under Wine as a cross-compiled Windows x64 build. Version 0.8.0 has not been tested on Windows or on a physical phone.
+Version 0.8.1 targets Dart 3.13. Use the same version of every Arcane UI package across the shared app and hosts. The 0.1.0 preview ran under Wine as a cross-compiled Windows x64 build. Version 0.8.1 has not been tested on Windows or on a physical phone.
 
 ## Development
 
